@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="arz-Latn">
+<head>
+<meta charset="utf-8">
+<title>Perfume cost calculator</title>
+<meta name="claude:search" content="A phone-friendly calculator for homemade perfume costs in Egyptian pounds, written in Franco-Arabic with a switch to Egyptian Arabic. Enter the oil price per gram, grams per bottle, 50 or 100 ml size, alcohol price per litre and bottle price to get the cost of a bottle, whether to buy oil gomla or atta3y, and suggested selling prices with profit. A second tab keeps a searchable list of saved perfumes with their prices. Deep burgundy header with a drawn perfume bottle that fills up.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=El+Messiri:wght@400;500&family=Figtree:wght@400;600;700&family=Marcellus&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1c0a11);--ink:light-dark(#2b0d17,#fbe9ea);--soft:light-dark(#fbe6e6,#34131f);--mut:light-dark(#74505b,#d0a9b2);--line:light-dark(#b98d97,#8a5664);--acc:light-dark(#a3163f,#ff9db1);--on:light-dark(#fff,#2b0d17);--wine:#4d1025;--rose:#f7cfd1;--oil:#e8a33a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,Cairo,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:920px;margin:auto;padding:24px 16px}
+h1,h2{font-family:Marcellus,"El Messiri",Georgia,serif;font-weight:400;line-height:1.1;margin:0}h2{font-size:27px;margin-bottom:14px}
+p{margin:0}.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{background:var(--wine)}nav div{max-width:920px;margin:auto;padding:10px 16px 0;display:flex;gap:8px}
+nav a{flex:1;max-width:200px;height:46px;display:grid;place-items:center;border-radius:10px;color:#fff;font-weight:600;text-decoration:none;border:1.5px solid #a86a7c}
+nav a[aria-current]{background:var(--rose);border-color:var(--rose);color:var(--wine)}nav a:focus-visible{outline:3px solid #fff}
+#lang{margin-inline-start:auto;height:46px;padding:0 14px;border-radius:10px;border:1.5px solid #a86a7c;background:none;color:#fff;font:600 16px Figtree,Cairo,sans-serif;cursor:pointer}#lang:focus-visible{outline:3px solid #fff}
+[lang=ar] h1,[lang=ar] h2{line-height:1.35}
+[hidden]{display:none!important}
+.btn{min-height:48px;padding:0 18px;border:1.5px solid var(--acc);border-radius:10px;background:none;color:var(--acc);font:600 16px Figtree,Cairo,sans-serif;cursor:pointer}
+.btn.go{background:var(--acc);color:var(--on)}.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.btn:disabled{opacity:.55}
+</style>
+<nav><div><a href="#calc" id="navC">El 7esba</a><a href="#otoor" id="navO">3otoory</a><button type="button" id="lang"></button></div></nav>
+<main id="viewC">
+<style>
+header{background:var(--wine);color:#fff}
+header .in{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:center}
+header svg{width:100%;max-height:300px;display:block}
+header svg text{font:600 15px Figtree,Cairo,sans-serif}
+#oilR,#alcR{transition:all .3s}
+h1{font-size:22px;color:var(--rose)}
+#cost{font:400 clamp(46px,14vw,84px)/1 Marcellus,"El Messiri",Georgia,serif;margin-top:12px;overflow-wrap:anywhere}
+#cost small{font-size:.35em}
+header p{color:var(--rose)}
+</style>
+<header><div class="in">
+<svg viewBox="0 0 180 260" role="img" aria-label="Ezazet perfume feha el zeit w el alcohol">
+<defs><clipPath id="c"><rect x="20" y="82" width="140" height="164" rx="14"/></clipPath></defs>
+<rect x="62" y="8" width="56" height="44" rx="5" fill="#f7cfd1"/><rect x="100" y="8" width="18" height="44" rx="5" fill="#d99aa3"/>
+<rect x="72" y="54" width="36" height="18" fill="#e8a33a"/><rect x="96" y="54" width="12" height="18" fill="#b8741c"/>
+<rect x="12" y="72" width="156" height="182" rx="22" fill="#fff" opacity=".28"/>
+<g clip-path="url(#c)"><rect x="20" y="82" width="140" height="164" fill="#6d2338"/><rect id="alcR" x="20" y="82" width="140" height="164" fill="#fbe3e0"/><rect id="oilR" x="20" y="246" width="140" height="0" fill="#e8a33a"/><rect x="140" y="82" width="20" height="164" fill="#4d1025" opacity=".14"/><rect x="30" y="92" width="7" height="140" rx="3" fill="#fff" opacity=".6"/></g>
+<text id="alcT" x="90" y="120" text-anchor="middle" fill="#4d1025"></text><text id="oilT" x="90" y="230" text-anchor="middle" fill="#2b0d17"></text>
+</svg>
+<div aria-live="polite"><h1>El ezaza hatkalefak</h1><div id="cost"></div><p id="sub"></p></div>
+</div></header>
+
+<style>
+.f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;align-items:end}
+@media(min-width:680px){.f{grid-template-columns:repeat(3,minmax(0,1fr))}}
+label.t,legend{display:block;font-weight:600;font-size:15px;margin-bottom:5px;padding:0}
+.box{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding-inline-end:10px}
+.box input{flex:1;width:100%;height:48px;border:0;background:none;color:inherit;font:600 18px Figtree,Cairo,sans-serif;padding:0 10px;outline:0}
+.box span{color:var(--mut);font-size:14px;white-space:nowrap}
+.box:focus-within{outline:3px solid var(--acc);outline-offset:1px}
+fieldset{border:0;margin:0;padding:0}
+.seg{display:flex;gap:6px}.seg label{flex:1;position:relative}
+.seg input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:grid;place-items:center;height:51px;border:1.5px solid var(--line);border-radius:10px;font-weight:600;text-align:center;line-height:1.15;font-size:15px}
+.seg :checked+span{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.seg :focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.wide{grid-column:1/-1}
+#err{font-weight:600;color:var(--acc);margin-top:12px}#err:empty{display:none}
+</style>
+<section><div class="in">
+<h2>Arqamak</h2>
+<div class="f">
+<div><label class="t" for="p">Se3r gram el zeit (gomla)</label><div class="box"><input id="p" inputmode="decimal" autocomplete="off"><span>EGP</span></div></div>
+<div><label class="t" for="g">Zeit fel ezaza</label><div class="box"><input id="g" inputmode="decimal" autocomplete="off"><span>gram</span></div></div>
+<fieldset><legend>Hagm el ezaza</legend><div class="seg"><label><input type="radio" name="size" id="s50" value="50"><span>50 ml</span></label><label><input type="radio" name="size" id="s100" value="100"><span>100 ml</span></label></div></fieldset>
+<div><label class="t" for="alc">Se3r litr el alcohol</label><div class="box"><input id="alc" inputmode="decimal" autocomplete="off"><span>EGP</span></div></div>
+<div><label class="t" for="bot">Se3r el ezaza el fadya</label><div class="box"><input id="bot" inputmode="decimal" autocomplete="off"><span>EGP</span></div></div>
+<div><label class="t" for="n">Hate3mel kam ezaza?</label><div class="box"><input id="n" inputmode="numeric" autocomplete="off"><span>ezaza</span></div></div>
+<div><label class="t" for="ext">Box, sticker... (law fi)</label><div class="box"><input id="ext" inputmode="decimal" autocomplete="off" placeholder="0"><span>EGP</span></div></div>
+</div>
+<p id="err" role="alert"></p>
+<p class="mut" style="margin-top:14px">Se3r el zeit w el alcohol fel awel arqam mesal, 8ayarhom be as3arak. El saf7a betefteker akher arqam katabtaha 3ala el gehaz da.</p>
+</div></section>
+
+<style>
+.tint{background:var(--soft)}
+#say{font-size:19px;font-weight:600;line-height:1.35}#why{margin:6px 0 16px}
+.bar{display:grid;grid-template-columns:78px minmax(0,1fr) 96px;gap:10px;align-items:center;margin:9px 0}
+.bar i{display:block;height:24px;border-radius:5px;background:var(--line);min-width:2px}.bar.on i{background:var(--acc)}
+.bar b{text-align:end;font-variant-numeric:tabular-nums}
+</style>
+<section class="tint"><div class="in">
+<h2>Gomla wala atta3y?</h2>
+<p id="say"></p><p id="why"></p><div id="cmp"></div>
+<fieldset style="margin-top:18px"><legend>E7seb el taklefa 3ala</legend><div class="seg"><label><input type="radio" name="buy" id="bA" value="auto"><span>El arkhas</span></label><label><input type="radio" name="buy" id="bG" value="gomla"><span>Gomla</span></label><label><input type="radio" name="buy" id="bQ" value="atta3y"><span>Atta3y</span></label></div></fieldset>
+<p class="mut" style="margin-top:10px">Atta3y men 25 gram, be se3r el gomla + 2 EGP 3ala kol gram. Gomla men 50 gram w enta tale3.</p>
+</div></section>
+
+<section><div class="in">
+<h2>El floos raya7a fein</h2>
+<div id="parts"></div>
+<p id="batch" style="margin-top:14px"></p>
+</div></section>
+
+<style>
+#tiers span{height:auto;padding:12px 4px;gap:3px}#tiers strong{font:400 27px/1 Marcellus,"El Messiri",Georgia,serif}
+#earn{font-size:19px;font-weight:600;margin-top:16px}
+</style>
+<section class="tint"><div class="in">
+<h2>Tebee3 bekam?</h2>
+<fieldset><legend>E5tar maksab</legend><div class="seg" id="tiers">
+<label><input type="radio" name="tier" id="t15" value="15"><span>Bel hob<strong id="v15"></strong>+15%</span></label>
+<label><input type="radio" name="tier" id="t35" value="35"><span>Ma32ool<strong id="v35"></strong>+35%</span></label>
+<label><input type="radio" name="tier" id="t60" value="60"><span>Bee3 3ady<strong id="v60"></strong>+60%</span></label></div></fieldset>
+<div style="margin-top:16px;max-width:340px"><label class="t" for="sell">Aw ektob se3rak enta</label><div class="box"><input id="sell" inputmode="decimal" autocomplete="off"><span>EGP</span></div></div>
+<p id="earn" aria-live="polite"></p>
+<p class="mut" style="margin-top:8px">El nesab di e2tera7 lel bedaya, mesh as3ar el soo2. El as3ar met2araba le a2rab 5 EGP le foo2.</p>
+</div></section>
+
+<style>
+.save{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.save>div{flex:1 1 220px;max-width:420px}
+</style>
+<section><div class="in">
+<h2>E7fez el perfume</h2>
+<form class="save" id="saveF"><div><label class="t" for="sname">Esm el perfume</label><div class="box"><input id="sname" maxlength="60" autocomplete="off" placeholder="masalan: Oud"></div></div><button class="btn go" id="saveB">E7fez el se3r</button></form>
+<p id="saveM" role="status" style="margin-top:10px;font-weight:600"></p>
+</div></section>
+
+<style>#reset{height:46px;padding:0 18px;border:1.5px solid var(--line);border-radius:10px;background:none;color:inherit;font:600 16px Figtree,Cairo,sans-serif;cursor:pointer}#reset:focus-visible{outline:3px solid var(--acc)}</style>
+<footer><div class="in"><button id="reset" type="button">Raga3 arqam el mesal</button><p class="mut" style="margin-top:14px">El alcohol = hagm el ezaza na2es el zeit, 3ala asas en 1 gram zeit ta2riban 1 ml.</p></div></footer>
+</main>
+
+<main id="viewO" hidden>
+<style>
+#otHead{background:var(--wine);color:#fff}#otHead h1{font-size:36px;color:#fff}#otHead p{color:var(--rose);margin-top:6px}
+#list{list-style:none;margin:16px 0 0;padding:0}
+#list li{padding:16px 0;border-top:1.5px solid var(--line)}
+.top{display:flex;gap:12px;justify-content:space-between;align-items:start}
+.top h3{margin:0;font-size:19px;line-height:1.25;overflow-wrap:anywhere}
+.top strong{font:400 30px/1 Marcellus,"El Messiri",Georgia,serif;white-space:nowrap;color:var(--acc);flex:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.acts .btn{min-height:44px;font-size:15px;padding:0 14px}
+#undo{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:10px;padding:8px;padding-inline-start:14px;margin-bottom:14px}
+</style>
+<section id="otHead"><div class="in"><h1>3otoory</h1><p id="count"></p></div></section>
+<section><div class="in">
+<div id="undo" hidden><span id="undoT"></span><button class="btn" type="button" id="undoB">Raga3o</button></div>
+<div id="findW" hidden><label class="t" for="find">Dawar 3ala perfume</label><div class="box"><input id="find" type="search" autocomplete="off"></div></div>
+<p id="state" role="status"></p>
+<ul id="list"></ul>
+</div></section>
+<section class="tint"><div class="in">
+<h2 id="formH">Zawed perfume te3raf se3ro</h2>
+<form id="addF" class="f" novalidate>
+<div class="wide"><label class="t" for="aname">Esm el perfume</label><div class="box"><input id="aname" maxlength="60" autocomplete="off"></div></div>
+<div><label class="t" for="aprice">Se3r el bee3</label><div class="box"><input id="aprice" inputmode="decimal" autocomplete="off"><span>EGP</span></div></div>
+<fieldset><legend>Hagm el ezaza</legend><div class="seg"><label><input type="radio" name="asize" id="a50" value="50" checked><span>50 ml</span></label><label><input type="radio" name="asize" id="a100" value="100"><span>100 ml</span></label></div></fieldset>
+<div><label class="t" for="acost">Betkalefak kam? (law 3aref)</label><div class="box"><input id="acost" inputmode="decimal" autocomplete="off"><span>EGP</span></div></div>
+<div><label class="t" for="agram">Se3r gram el zeit (law 3aref)</label><div class="box"><input id="agram" inputmode="decimal" autocomplete="off"><span>EGP</span></div></div>
+<div class="wide acts" style="margin:0"><button class="btn go" id="addB">E7fez</button><button class="btn" type="button" id="cancel" hidden>El8y el ta3deel</button></div>
+</form>
+<p id="addM" role="status" style="margin-top:10px;font-weight:600"></p>
+</div></section>
+<section><div class="in">
+<h2>Nos5a e7teyateya</h2>
+<p>El perfumes mat7fooza 3ala el browser da bas. Nazel nos5a kol fatra, w raga3ha men nafs el makan law 8ayart el mobile.</p>
+<div class="acts"><button class="btn go" type="button" id="bakS">Nazel nos5a</button></div>
+<label class="t" for="bakL" style="margin-top:18px">Raga3 nos5a adeema</label><input type="file" id="bakL" accept=".json,application/json" style="font-size:16px;max-width:100%">
+<p id="bakM" role="status" style="margin-top:10px;font-weight:600"></p>
+</div></section>
+</main>
+
+<script>
+// Standalone copy: saved perfumes live in this browser's localStorage
+{
+const ar=()=>document.documentElement.lang==='ar',K='perfume-list-v1',subs=[];
+const read=()=>JSON.parse(localStorage.getItem(K)||'{}');
+const fire=()=>{const m=read();subs.forEach(f=>f({metadata:{fromCache:false},docs:Object.entries(m).map(([id,d])=>({id,data:()=>d}))}))};
+const change=fn=>{const m=read();fn(m);localStorage.setItem(K,JSON.stringify(m));fire()};
+const col={doc:id=>({set:async d=>change(m=>{m[id]=d}),delete:async()=>change(m=>{delete m[id]})}),onSnapshot:f=>{subs.push(f);fire()}};
+window.claude={use:async n=>n==='db'?{collection:()=>col}:{id:async()=>'me'}};
+addEventListener('storage',e=>{if(e.key===K)fire()});
+const M=x=>document.getElementById('bakM').textContent=x;
+document.getElementById('bakS').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(read(),null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='perfumes-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)};
+document.getElementById('bakL').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{const o=JSON.parse(await file.text()),ok=Object.entries(o).filter(([,d])=>d&&typeof d.name==='string'&&typeof d.price==='number'&&[50,100].includes(+d.size));
+    if(!ok.length)throw 0;change(m=>{for(const[i,d]of ok)m[i]=d});M(ar()?`رجع ${ok.length} عطر.`:`Rege3 ${ok.length} perfume.`)}
+  catch{M(ar()?'الملف ده مش نسخة احتياطية صحيحة.':'El file da mesh nos5a e7teyateya sa7ee7a.')}
+  e.target.value=''};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='perfume-calc-v1',MIN=50,QMIN=25,ADD=2;
+const base={p:'8',g:'15',size:'50',alc:'120',bot:'45',n:'1',ext:'',buy:'auto',tier:'35',sell:''};
+const texts=['p','g','alc','bot','n','ext','sell'],radios=['size','buy','tier'];
+let s={...base},last=null,lang='fr';try{if(localStorage.getItem('perfume-lang')==='ar')lang='ar'}catch{}
+const L=(a,b)=>lang==='ar'?b:a;
+const AR={"Nos5a e7teyateya":"نسخة احتياطية","El perfumes mat7fooza 3ala el browser da bas. Nazel nos5a kol fatra, w raga3ha men nafs el makan law 8ayart el mobile.":"العطور محفوظة على المتصفح ده بس. نزّل نسخة كل فترة، ورجّعها من نفس المكان لو غيّرت الموبايل.","Nazel nos5a":"نزّل نسخة","Raga3 nos5a adeema":"رجّع نسخة قديمة",
+"El 7esba": "الحسبة",
+"3otoory": "عطوري",
+"El ezaza hatkalefak": "الإزازة هتكلفك",
+"Arqamak": "أرقامك",
+"Se3r gram el zeit (gomla)": "سعر جرام الزيت (جملة)",
+"Zeit fel ezaza": "الزيت في الإزازة",
+"gram": "جرام",
+"EGP": "جنيه",
+"Hagm el ezaza": "حجم الإزازة",
+"50 ml": "50 مل",
+"100 ml": "100 مل",
+"Se3r litr el alcohol": "سعر لتر الكحول",
+"Se3r el ezaza el fadya": "سعر الإزازة الفاضية",
+"Hate3mel kam ezaza?": "هتعمل كام إزازة؟",
+"ezaza": "إزازة",
+"Box, sticker... (law fi)": "علبة، ستيكر... (لو فيه)",
+"Se3r el zeit w el alcohol fel awel arqam mesal, 8ayarhom be as3arak. El saf7a betefteker akher arqam katabtaha 3ala el gehaz da.": "سعر الزيت والكحول في الأول أرقام مثال، غيّرهم بأسعارك. الصفحة بتفتكر آخر أرقام كتبتها على الجهاز ده.",
+"Gomla wala atta3y?": "جملة ولا قطاعي؟",
+"E7seb el taklefa 3ala": "احسب التكلفة على",
+"El arkhas": "الأرخص",
+"Gomla": "جملة",
+"Atta3y": "قطاعي",
+"Atta3y men 25 gram, be se3r el gomla + 2 EGP 3ala kol gram. Gomla men 50 gram w enta tale3.": "القطاعي من 25 جرام، بسعر الجملة + 2 جنيه على كل جرام. الجملة من 50 جرام وإنت طالع.",
+"El floos raya7a fein": "الفلوس رايحة فين",
+"Tebee3 bekam?": "تبيع بكام؟",
+"E5tar maksab": "اختار مكسب",
+"Bel hob": "بالحب",
+"Ma32ool": "معقول",
+"Bee3 3ady": "بيع عادي",
+"Aw ektob se3rak enta": "أو اكتب سعرك إنت",
+"El nesab di e2tera7 lel bedaya, mesh as3ar el soo2. El as3ar met2araba le a2rab 5 EGP le foo2.": "النسب دي اقتراح للبداية، مش أسعار السوق. الأسعار متقربة لأقرب 5 جنيه لفوق.",
+"E7fez el perfume": "احفظ العطر",
+"Esm el perfume": "اسم العطر",
+"E7fez el se3r": "احفظ السعر",
+"Raga3 arqam el mesal": "رجّع أرقام المثال",
+"El alcohol = hagm el ezaza na2es el zeit, 3ala asas en 1 gram zeit ta2riban 1 ml.": "الكحول = حجم الإزازة ناقص الزيت، على أساس إن 1 جرام زيت تقريباً 1 مل.",
+"Raga3o": "رجّعه",
+"Dawar 3ala perfume": "دوّر على عطر",
+"Se3r el bee3": "سعر البيع",
+"Betkalefak kam? (law 3aref)": "بتكلفك كام؟ (لو عارف)",
+"Se3r gram el zeit (law 3aref)": "سعر جرام الزيت (لو عارف)",
+"El8y el ta3deel": "إلغي التعديل"
+};
+const texts0=[];{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode,k=n.data.trim();if(AR[k])texts0.push([n,k])}}
+const bt=n=>L(n===1?'ezaza':f(n)+' azayez',n===1?'إزازة':n===2?'إزازتين':n<11?f(n)+' أزايز':f(n)+' إزازة');
+function speak(){const h=document.documentElement;h.lang=L('arz-Latn','ar');h.dir=L('ltr','rtl');for(const[n,k]of texts0)n.data=L(k,AR[k]);
+  $('lang').textContent=L('عربي','Franco');$('sname').placeholder=L('masalan: Oud','مثلاً: عود');document.querySelector('header svg').setAttribute('aria-label',L('Ezazet perfume feha el zeit w el alcohol','إزازة عطر فيها الزيت والكحول'))}
+const num=v=>{v=String(v).trim().replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,]/g,'.');return /^(\d+\.?\d*|\.\d+)$/.test(v)?+v:NaN};
+const f=x=>x.toLocaleString('en-US',{maximumFractionDigits:2}),egp=x=>f(x)+L(' EGP',' جنيه'),up=x=>Math.ceil((x-1e-9)/5)*5;
+const row=(l,v,max,on)=>`<div class="bar${on?' on':''}"><span>${l}</span><div><i style="width:${max?v/max*100:0}%"></i></div><b>${egp(v)}</b></div>`;
+function show(){for(const k of texts)$(k).value=s[k];pick()}
+function pick(){for(const k of radios)document.querySelectorAll(`[name=${k}]`).forEach(e=>e.checked=e.value===s[k]&&!(k==='tier'&&s.sell.trim()))}
+function blank(m){last=null;$('err').textContent=m;$('cost').textContent='—';for(const i of['sub','say','why','cmp','parts','batch','earn','v15','v35','v60','alcT','oilT'])$(i).textContent='';$('oilR').setAttribute('height',0);$('alcR').setAttribute('height',0)}
+function calc(){
+  const p=num(s.p),g=num(s.g),size=+s.size,alc=num(s.alc),bot=num(s.bot),n=num(s.n),ext=s.ext.trim()?num(s.ext):0;
+  if(!(p>0))return blank(L('Ektob se3r gram el zeit.','اكتب سعر جرام الزيت.'));
+  if(!(g>0))return blank(L('Ektob kam gram zeit fel ezaza.','اكتب كام جرام زيت في الإزازة.'));
+  if(g>size)return blank(L(`${f(g)} gram zeit aktar men ezaza ${size} ml.`,`${f(g)} جرام زيت أكتر من إزازة ${size} مل.`));
+  if(isNaN(alc))return blank(L('Ektob se3r litr el alcohol.','اكتب سعر لتر الكحول.'));
+  if(isNaN(bot))return blank(L('Ektob se3r el ezaza el fadya.','اكتب سعر الإزازة الفاضية.'));
+  if(!(n>=1&&Number.isInteger(n)))return blank(L('3adad el azayez lazem yeb2a ra2am sa7ee7, 1 aw aktar.','عدد الأزايز لازم يبقى رقم صحيح، 1 أو أكتر.'));
+  if(isNaN(ext))return blank(L('Ra2am el box w el sticker mesh mazboot.','رقم العلبة والستيكر مش مظبوط.'));
+  $('err').textContent='';
+  const T=g*n,gT=Math.max(T,MIN)*p,qT=Math.max(T,QMIN)*(p+ADD),best=T>=MIN||gT<=qT?'gomla':'atta3y',use=s.buy==='auto'?best:s.buy;
+  const unit=use==='gomla'?p:p+ADD,ml=size-g,oilC=g*unit,alcC=ml/1000*alc,cost=oilC+alcC+bot+ext,gLeft=Math.max(0,MIN-T),qLeft=Math.max(0,QMIN-T),left=use==='gomla'?gLeft:qLeft;
+  $('cost').innerHTML=f(cost)+' <small>'+L('EGP','جنيه')+'</small>';
+  $('sub').textContent=L(`${size} ml, zeit ${use} be ${egp(unit)} lel gram`,`${size} مل، زيت ${use==='gomla'?'جملة':'قطاعي'} بـ ${egp(unit)} للجرام`);
+  const h=164*g/size;$('oilR').setAttribute('y',246-h);$('oilR').setAttribute('height',h);$('alcR').setAttribute('height',164-h);
+  $('oilT').textContent=L(`Zeit ${f(g)} g`,`زيت ${f(g)} جم`);$('alcT').textContent=ml?L(`Alcohol ${f(ml)} ml`,`كحول ${f(ml)} مل`):'';
+  const oy=Math.min(238,246-h/2+5);$('oilT').setAttribute('y',oy);$('alcT').setAttribute('y',Math.min(82+(164-h)/2+5,oy-20));
+  if(T>=MIN){$('say').textContent=L('Eshteri gomla.','اشتري جملة.');$('why').textContent=L(`Me7tag ${f(T)} gram, ya3ni 3adeit el 50. Hatwafar ${egp(qT-gT)}.`,`محتاج ${f(T)} جرام، يعني عديت الـ50. هتوفر ${egp(qT-gT)}.`)}
+  else if(best==='gomla'){$('say').textContent=L('Eshteri 50 gram gomla.','اشتري 50 جرام جملة.');$('why').textContent=L(`Me7tag ${f(T)} gram bas, laken el 50 gomla ${gT<qT?'arkhas be '+egp(qT-gT):'be nafs el se3r'}, w hayefdal ma3ak ${f(gLeft)} gram.`,`محتاج ${f(T)} جرام بس، لكن الـ50 جملة ${gT<qT?'أرخص بـ '+egp(qT-gT):'بنفس السعر'}، وهيفضل معاك ${f(gLeft)} جرام.`)}
+  else{$('say').textContent=L('Eshteri atta3y.','اشتري قطاعي.');$('why').textContent=L(`Me7tag ${f(T)} gram${qLeft?`, bas a2al atta3y 25 gram, fa hatedfa3 ${egp(qT)} w yefdal ma3ak ${f(qLeft)} gram`:' bas'}. El gomla hatedfa3 feha ${egp(gT-qT)} zeyada w yefdal ${f(gLeft)} gram. Teb2a gomla law hate3mel ${Math.ceil(MIN*p/(p+ADD)/g-1e-9)} azayez aw aktar men nafs el zeit.`,`محتاج ${f(T)} جرام${qLeft?`، بس أقل قطاعي 25 جرام، فهتدفع ${egp(qT)} ويفضل معاك ${f(qLeft)} جرام`:' بس'}. الجملة هتدفع فيها ${egp(gT-qT)} زيادة ويفضل ${f(gLeft)} جرام. تبقى جملة لو هتعمل ${bt(Math.ceil(MIN*p/(p+ADD)/g-1e-9))} أو أكتر من نفس الزيت.`)}
+  const m=Math.max(gT,qT);$('cmp').innerHTML=row(L('Atta3y','قطاعي'),qT,m,use==='atta3y')+row(L('Gomla','جملة'),gT,m,use==='gomla');
+  const parts=[[L('Zeit','زيت'),oilC],[L('Alcohol','كحول'),alcC],[L('Ezaza','إزازة'),bot]];if(ext)parts.push([L('Zeyadat','زيادات'),ext]);
+  const pm=Math.max(...parts.map(x=>x[1]));$('parts').innerHTML=parts.map(x=>row(x[0],x[1],pm,x[1]===pm)).join('');
+  const cash=(use==='gomla'?gT:qT)+n*(alcC+bot+ext),extra=left>0;
+  $('batch').textContent=n>1||extra?L(`Hatedfa3 ${egp(cash)} fel ${bt(n)}${extra?`, menhom ${egp(left*unit)} zeit hayefdal ma3ak (${f(left)} gram)`:''}.`,`هتدفع ${egp(cash)} في ${bt(n)}${extra?`، منهم ${egp(left*unit)} زيت هيفضل معاك (${f(left)} جرام)`:''}.`):'';
+  for(const t of[15,35,60])$('v'+t).textContent=f(up(cost*(1+t/100)));
+  const own=s.sell.trim(),price=own?num(own):up(cost*(1+s.tier/100));
+  last=isNaN(price)?null:{size,price,cost,gram:p};
+  if(isNaN(price)){$('earn').textContent=L('Ektob el se3r be arqam bas.','اكتب السعر بالأرقام بس.');return}
+  const e=price-cost;
+  $('earn').textContent=Math.abs(e)<.005?L(`Be ${egp(price)} enta metghatty el taklefa bezabt, men 8eir maksab.`,`بـ ${egp(price)} إنت مغطي التكلفة بالظبط، من غير مكسب.`):e<0?L(`Be ${egp(price)} enta betekhsar ${egp(-e)} fel ezaza.`,`بـ ${egp(price)} إنت بتخسر ${egp(-e)} في الإزازة.`):L(`Be ${egp(price)} maksabak ${egp(e)} fel ezaza${n>1?`, w ${egp(e*n)} fel ${f(n)} azayez`:''}.`,`بـ ${egp(price)} مكسبك ${egp(e)} في الإزازة${n>1?`، و ${egp(e*n)} في ${bt(n)}`:''}.`);
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}snap()}
+function snap(){window.claude?.hot?.snapshot(()=>({...s,form:{editId,size:asize(),v:formIds.map(i=>$(i).value)}}))}
+function start(d){let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+  for(const k in base){const v=d?.[k]??o[k];if(typeof v==='string')s[k]=v}show();calc();
+  if(d?.form){formIds.forEach((i,n)=>$(i).value=d.form.v?.[n]??'');$(d.form.size==='100'?'a100':'a50').checked=true;setEdit(d.form.editId||null)}}
+for(const k of texts){$(k).addEventListener('input',e=>{s[k]=e.target.value;if(k==='sell')pick();calc();save()});$(k).addEventListener('focus',e=>e.target.select())}
+for(const k of radios)document.querySelectorAll(`[name=${k}]`).forEach(e=>e.addEventListener('change',()=>{s[k]=e.value;if(k==='tier'){s.sell='';$('sell').value=''}calc();save()}));
+$('reset').addEventListener('click',()=>{s={...base};show();calc();save()});
+
+// Saved perfumes: one private document per perfume
+const formIds=['sname','aname','aprice','acost','agram'],asize=()=>$('a100').checked?'100':'50';
+let col=null,items=null,editId=null,gone=null,dbErr='';
+const offT=()=>L('El 7efz mesh sha8al delwa2ty. Et2aked en el browser mesh private w efta7 el saf7a tany.','الحفظ مش شغال دلوقتي. اتأكد إن المتصفح مش في الوضع الخاص وافتح الصفحة تاني.');
+const need=()=>col&&items?'':dbErr?offT():L('Lessa beye7ammel, garab kaman sanya.','لسه بيحمّل، جرب كمان ثانية.');
+const FAIL=()=>L('Ma et7afazsh. Garab tany.','ما اتحفظش. جرب تاني.');
+function route(){const o=location.hash==='#otoor';$('viewO').hidden=!o;$('viewC').hidden=o;$('navO').toggleAttribute('aria-current',o);$('navC').toggleAttribute('aria-current',!o);scrollTo(0,0)}
+function go(h){if(location.hash!==h)location.hash=h;route()}
+function setEdit(id){editId=id;$('formH').textContent=id?L('3adel el perfume','عدّل العطر'):L('Zawed perfume te3raf se3ro','زوّد عطر تعرف سعره');$('addB').textContent=id?L('E7fez el ta3deel','احفظ التعديل'):L('E7fez','احفظ');$('cancel').hidden=!id}
+function clearForm(){for(const i of formIds.slice(1))$(i).value='';$('a50').checked=true;setEdit(null);snap()}
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+function btn(x,fn,label){const b=el('button',x,'btn');b.type='button';b.setAttribute('aria-label',x+' '+label);b.onclick=()=>fn(b);return b}
+function list(){
+  $('list').replaceChildren();$('findW').hidden=!(items?.length>5);
+  if(!items){$('count').textContent='';$('state').textContent=dbErr?offT():L('Beye7ammel...','بيحمّل...');return}
+  $('count').textContent=items.length?L(`${items.length} ma7foozeen`,`المحفوظ: ${items.length}`):L('Kol re7a be se3raha','كل ريحة بسعرها');
+  const q=items.length>5?$('find').value.trim().toLowerCase():'',a=items.filter(x=>String(x.name).toLowerCase().includes(q));
+  $('state').textContent=!items.length?L('Lessa mafeesh perfumes. Zawed wa7ed ta7t, aw e7fezo men saf7et el 7esba.','لسه مفيش عطور. زوّد واحد تحت، أو احفظه من صفحة الحسبة.'):a.length?'':L('Mafeesh perfume bel esm da.','مفيش عطر بالاسم ده.');
+  for(const x of a){
+    const li=el('li'),top=el('div','','top'),l=el('div'),m=[x.size+L(' ml',' مل')];
+    if(typeof x.cost==='number')m.push(L('taklefa ','تكلفة ')+egp(x.cost),(x.price<x.cost?L('khosara ','خسارة '):L('maksab ','مكسب '))+egp(Math.abs(x.price-x.cost)));
+    if(typeof x.gram==='number')m.push(L('zeit ','زيت ')+egp(x.gram)+L(' lel gram',' للجرام'));
+    l.append(el('h3',x.name),el('p',m.join(L(', ','، ')),'mut'));top.append(l,el('strong',egp(Number(x.price))));
+    const ac=el('div','','acts');
+    if(x.calc||typeof x.gram==='number')ac.append(btn(L('Efta7 fel 7esba','افتح في الحسبة'),()=>open(x),x.name));
+    ac.append(btn(L('3adel','عدّل'),()=>edit(x),x.name),btn(L('Emsa7','امسح'),b=>del(x,b),x.name));
+    li.append(top,ac);$('list').append(li);
+  }
+}
+function open(x){const c=x.calc||{};for(const k in base)s[k]=typeof c[k]==='string'?c[k]:base[k];
+  if(typeof x.gram==='number')s.p=String(x.gram);s.size=String(x.size)==='100'?'100':'50';s.sell=String(x.price);
+  $('sname').value=x.name;$('saveM').textContent='';show();calc();save();go('#calc')}
+function edit(x){$('aname').value=x.name;$('aprice').value=x.price;$('acost').value=x.cost??'';$('agram').value=x.gram??'';$(String(x.size)==='100'?'a100':'a50').checked=true;$('addM').textContent='';setEdit(x.id);snap();$('formH').scrollIntoView();$('aname').focus({preventScroll:true})}
+async function del(x,b){b.disabled=true;try{await col.doc(x.id).delete();gone=x;$('undoT').textContent=L(`"${x.name}" etmasa7.`,`"${x.name}" اتمسح.`);$('undo').hidden=false;if(editId===x.id)clearForm()}catch{b.disabled=false;$('state').textContent=L('Ma etmasa7sh. Garab tany.','ما اتمسحش. جرب تاني.')}}
+$('undoB').onclick=async()=>{const{id,...d}=gone;$('undoB').disabled=true;try{await col.doc(id).set(d);$('undo').hidden=true}catch{$('undoT').textContent=L('Ma rege3sh. Garab tany.','ما رجعش. جرب تاني.')}$('undoB').disabled=false};
+const same=(n,z)=>items.find(x=>String(x.name).trim().toLowerCase()===n.toLowerCase()&&+x.size===+z);
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+$('saveF').addEventListener('submit',async e=>{e.preventDefault();
+  const n=$('sname').value.trim(),m=$('saveM');
+  if(!n){m.textContent=L('Ektob esm el perfume.','اكتب اسم العطر.');return $('sname').focus()}
+  if(!last){m.textContent=L('Kamel el arqam el awel.','كمّل الأرقام الأول.');return}
+  if(need()){m.textContent=need();return}
+  const old=same(n,last.size),d={name:n,...last,cost:Math.round(last.cost*100)/100,calc:{...s}};$('saveB').disabled=true;m.textContent=L('Beye7fez...','بيحفظ...');
+  try{await col.doc(old?old.id:newId()).set(d);m.textContent=L(`${old?'Et7addes':'Et7afaz'}: ${n} be ${egp(d.price)}. Hatla2eh fe 3otoory.`,`${old?'اتحدّث':'اتحفظ'}: ${n} بـ ${egp(d.price)}. هتلاقيه في عطوري.`);$('sname').value='';snap()}catch{m.textContent=FAIL()}
+  $('saveB').disabled=false});
+$('addF').addEventListener('submit',async e=>{e.preventDefault();
+  const m=$('addM'),n=$('aname').value.trim(),price=num($('aprice').value),d={name:n,price,size:+asize()};
+  if(!n){m.textContent=L('Ektob esm el perfume.','اكتب اسم العطر.');return $('aname').focus()}
+  if(!(price>=0)){m.textContent=L('Ektob se3r el bee3 be arqam bas.','اكتب سعر البيع بالأرقام بس.');return $('aprice').focus()}
+  for(const[i,k]of[['acost','cost'],['agram','gram']])if($(i).value.trim()){d[k]=num($(i).value);if(isNaN(d[k])){m.textContent=L('El ra2am da mesh mazboot.','الرقم ده مش مظبوط.');return $(i).focus()}}
+  if(need()){m.textContent=need();return}
+  const dup=same(n,d.size);if(dup&&dup.id!==editId){m.textContent=L(`"${n}" ${d.size} ml ma7fooz abl keda. Dos 3adel 3aleh foo2.`,`"${n}" ${d.size} مل محفوظ قبل كده. دوس عدّل عليه فوق.`);return}
+  const old=items.find(x=>x.id===editId);if(old?.calc)d.calc={...old.calc};
+  $('addB').disabled=true;m.textContent=L('Beye7fez...','بيحفظ...');
+  try{await col.doc(editId||newId()).set(d);clearForm();m.textContent=L(`Et7afaz: ${n} be ${egp(price)}.`,`اتحفظ: ${n} بـ ${egp(price)}.`)}catch{m.textContent=FAIL()}
+  $('addB').disabled=false});
+$('cancel').onclick=()=>{clearForm();$('addM').textContent=''};
+$('find').addEventListener('input',list);
+for(const i of[...formIds,'a50','a100'])$(i).addEventListener('input',snap);
+addEventListener('hashchange',route);
+async function connect(){
+  const timer=setTimeout(()=>{if(!items){dbErr='off';list()}},10000);
+  try{
+    const[db,user]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);
+    const id=user&&await user.id();if(!db||!id)throw 0;
+    const c=db.collection('data/users/'+id);
+    c.onSnapshot(q=>{if(!q.docs.length&&q.metadata?.fromCache)return;clearTimeout(timer);dbErr='';items=q.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>String(a.name).localeCompare(String(b.name)));list()},()=>{clearTimeout(timer);if(!items){dbErr='off';list()}});
+    col=c;
+  }catch{clearTimeout(timer);dbErr='off';list()}
+}
+$('lang').onclick=()=>{lang=L('ar','fr');try{localStorage.setItem('perfume-lang',lang)}catch{}speak();calc();list();setEdit(editId);$('saveM').textContent=$('addM').textContent=$('bakM').textContent='';if(gone)$('undoT').textContent=L(`"${gone.name}" etmasa7.`,`"${gone.name}" اتمسح.`)};
+speak();setEdit(null);route();list();connect();
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
